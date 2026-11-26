@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { safeHttpUrl } from "@/lib/safe-url";
 
 export type AppointmentEmailDetails = {
   studentName: string;
@@ -53,6 +54,24 @@ function escapeHtml(value: string) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function meetingLinkHtml(link?: string) {
+  const href = safeHttpUrl(link);
+
+  if (!href) {
+    return "";
+  }
+
+  return `<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#374151;">
+        Join your online session here:<br />
+        <a href="${escapeHtml(href)}" style="color:#087f3e;">${escapeHtml(href)}</a>
+      </p>`;
+}
+
+function meetingLinkText(link?: string) {
+  const href = safeHttpUrl(link);
+  return href ? `Meeting link: ${href}` : "";
 }
 
 function wrapEmail(title: string, bodyHtml: string) {
@@ -118,12 +137,7 @@ export async function sendAppointmentRescheduledEmail(
   appointment: ApprovedAppointmentEmail
 ) {
   const safeName = escapeHtml(appointment.studentName);
-  const meetingBlock = appointment.meetingLink
-    ? `<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#374151;">
-        Join your online session here:<br />
-        <a href="${escapeHtml(appointment.meetingLink)}" style="color:#087f3e;">${escapeHtml(appointment.meetingLink)}</a>
-      </p>`
-    : "";
+  const meetingBlock = meetingLinkHtml(appointment.meetingLink);
 
   await sendNoReplyEmail({
     to: appointment.studentEmail,
@@ -154,7 +168,7 @@ export async function sendAppointmentRescheduledEmail(
       `Time: ${appointment.time}`,
       `Mode: ${appointment.mode}`,
       "Status: Rescheduled",
-      appointment.meetingLink ? `Meeting link: ${appointment.meetingLink}` : "",
+      meetingLinkText(appointment.meetingLink),
       "",
       "This is an automated no-reply message. Please do not reply to this email.",
     ]
@@ -167,12 +181,7 @@ export async function sendAppointmentApprovedEmail(
   appointment: ApprovedAppointmentEmail
 ) {
   const safeName = escapeHtml(appointment.studentName);
-  const meetingBlock = appointment.meetingLink
-    ? `<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#374151;">
-        Join your online session here:<br />
-        <a href="${escapeHtml(appointment.meetingLink)}" style="color:#087f3e;">${escapeHtml(appointment.meetingLink)}</a>
-      </p>`
-    : "";
+  const meetingBlock = meetingLinkHtml(appointment.meetingLink);
 
   await sendNoReplyEmail({
     to: appointment.studentEmail,
@@ -199,7 +208,7 @@ export async function sendAppointmentApprovedEmail(
       `Date: ${appointment.date}`,
       `Time: ${appointment.time}`,
       `Mode: ${appointment.mode}`,
-      appointment.meetingLink ? `Meeting link: ${appointment.meetingLink}` : "",
+      meetingLinkText(appointment.meetingLink),
       "",
       "This is an automated no-reply message. Please do not reply to this email.",
     ]

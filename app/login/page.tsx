@@ -11,6 +11,7 @@ import {
   PARSU_STUDENT_EMAIL_SUFFIX,
   isParsuStudentEmail,
 } from "@/lib/parsu-email";
+import { sanitizeEmail, sanitizeText } from "@/lib/sanitize";
 
 type Mode = "login" | "register";
 type RoleLabel = "Student" | "Counselor" | "Admin";
@@ -40,6 +41,8 @@ export default function Login() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [lockUntil, setLockUntil] = useState(0);
+  const [failedLogins, setFailedLogins] = useState(0);
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -54,21 +57,44 @@ export default function Login() {
     e.preventDefault();
     setError("");
     setSuccess("");
+
+    if (Date.now() < lockUntil) {
+      const wait = Math.ceil((lockUntil - Date.now()) / 1000);
+      setError(`Too many login attempts. Wait ${wait} seconds.`);
+      return;
+    }
+
     setLoading(true);
 
     try {
       const supabase = createClient();
+      const cleanEmail = sanitizeEmail(email);
+
+      if (!cleanEmail || password.length > 128) {
+        setError("Invalid email or password.");
+        return;
+      }
 
       const { data: authData, error: authError } =
         await supabase.auth.signInWithPassword({
-          email: email.trim().toLowerCase(),
+          email: cleanEmail,
           password,
         });
 
       if (authError || !authData.user) {
-        setError(authError?.message || "Invalid email or password.");
+        const nextFails = failedLogins + 1;
+        setFailedLogins(nextFails);
+        if (nextFails >= 5) {
+          setLockUntil(Date.now() + 60_000);
+          setFailedLogins(0);
+          setError("Too many login attempts. Wait 60 seconds.");
+          return;
+        }
+        setError("Invalid email or password.");
         return;
       }
+
+      setFailedLogins(0);
 
       let { data: profile, error: profileError } = await supabase
         .from("profiles")
@@ -144,9 +170,9 @@ export default function Login() {
     setSuccess("");
     setLoading(true);
 
-    const name = fullName.trim();
-    const idNumber = studentId.trim();
-    const cleanEmail = email.trim().toLowerCase();
+    const name = sanitizeText(fullName, 120);
+    const idNumber = sanitizeText(studentId, 40);
+    const cleanEmail = sanitizeEmail(email);
 
     if (!name || !idNumber || !yearLevel) {
       setError("Please complete all registration fields.");
@@ -162,8 +188,8 @@ export default function Login() {
       return;
     }
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (password.length < 8 || password.length > 128) {
+      setError("Password must be 8 to 128 characters.");
       setLoading(false);
       return;
     }

@@ -18,6 +18,8 @@ import {
   PARSU_STUDENT_EMAIL_SUFFIX,
   isParsuStudentEmail,
 } from "@/lib/parsu-email";
+import { sanitizeEmail, sanitizeMultiline, sanitizeText } from "@/lib/sanitize";
+import { safeHttpUrl } from "@/lib/safe-url";
 
 type StudentProfile = {
   fullName: string;
@@ -233,20 +235,20 @@ export default function BookingPage() {
     const form = e.currentTarget;
     const data = new FormData(form);
 
-    const serviceValue = String(data.get("service") || service).trim();
-    const reasonValue = String(data.get("reason") || reason).trim();
-    const extraMessage = String(data.get("message") || "").trim();
-    const referredName = String(data.get("referralName") || "").trim();
-    const referredStudentNumber = String(
-      data.get("referralStudentNumber") || ""
-    ).trim();
-    const referredGmail = String(data.get("referralGmail") || "")
-      .trim()
-      .toLowerCase();
-    const referredCause = String(data.get("referralCause") || "").trim();
-    const referredSession = String(
-      data.get("referralSession") || referralSession
-    ).trim();
+    const serviceValue = sanitizeText(data.get("service") || service, 40);
+    const reasonValue = sanitizeText(data.get("reason") || reason, 80);
+    const extraMessage = sanitizeMultiline(data.get("message") || "", 1000);
+    const referredName = sanitizeText(data.get("referralName") || "", 120);
+    const referredStudentNumber = sanitizeText(
+      data.get("referralStudentNumber") || "",
+      40
+    );
+    const referredGmail = sanitizeEmail(data.get("referralGmail") || "");
+    const referredCause = sanitizeMultiline(data.get("referralCause") || "", 500);
+    const referredSession = sanitizeText(
+      data.get("referralSession") || referralSession,
+      20
+    );
 
     if (serviceValue === "referral" && !isParsuStudentEmail(referredGmail)) {
       setError(
@@ -930,7 +932,10 @@ export default function BookingPage() {
               </p>
             ) : (
               <div className="mt-5 divide-y divide-gray-100 rounded-xl border border-gray-100">
-                {history.map((appointment) => (
+                {history.map((appointment) => {
+                  const meetingHref = safeHttpUrl(appointment.meetingLink);
+
+                  return (
                   <div key={appointment.id} className="p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -952,18 +957,19 @@ export default function BookingPage() {
                       <HistoryStatusBadge status={appointment.status} />
                     </div>
 
-                    {appointment.meetingLink && (
+                    {meetingHref && (
                       <a
-                        href={appointment.meetingLink}
+                        href={meetingHref}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="mt-3 inline-flex text-sm font-medium text-[#087f3e] hover:underline"
                       >
                         Open meeting link
                       </a>
                     )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

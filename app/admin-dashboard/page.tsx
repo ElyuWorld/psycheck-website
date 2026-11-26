@@ -23,6 +23,7 @@ import {
 } from "@/lib/types";
 import { isKeptAppointment, isKeptStudent } from "@/lib/kept-records";
 import { PSYCHECK_RECORDS_SHEET_URL } from "@/lib/analytics-report";
+import { safeHttpUrl } from "@/lib/safe-url";
 
 type Tab =
   | "dashboard"
@@ -486,11 +487,19 @@ export default function AdminDashboard() {
     id: string,
     link: string
   ) {
+    const trimmed = link.trim();
+    const safeLink = trimmed ? safeHttpUrl(trimmed) : "";
+
+    if (trimmed && !safeLink) {
+      setMessage("Use a valid https:// meeting link.");
+      return;
+    }
+
     try {
       const supabase = createClient();
       const { error } = await supabase
         .from("appointments")
-        .update({ meeting_link: link })
+        .update({ meeting_link: safeLink || "" })
         .eq("id", id);
 
       if (error) {
@@ -502,7 +511,7 @@ export default function AdminDashboard() {
         appointment.id === id
           ? {
               ...appointment,
-              meetingLink: link,
+              meetingLink: safeLink || "",
             }
           : appointment
       );
@@ -2744,10 +2753,10 @@ function AppointmentDetails({
                 </button>
 
 
-                {meetingLink && (
+                {safeHttpUrl(meetingLink) && (
 
                   <a
-                    href={meetingLink}
+                    href={safeHttpUrl(meetingLink) || undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-lg border border-blue-200 bg-white px-4 py-2 text-xs font-medium text-blue-700 hover:bg-blue-100"

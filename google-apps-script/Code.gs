@@ -9,6 +9,8 @@
  *    - Who has access: Anyone
  * 4. Copy the web app URL into GOOGLE_SHEETS_WEBHOOK_URL
  *    in .env.local and in Vercel environment variables
+ * 5. Project Settings > Script properties > WEBHOOK_SECRET
+ *    Use the same value as GOOGLE_SHEETS_WEBHOOK_SECRET
  */
 
 function doGet() {
@@ -18,6 +20,17 @@ function doGet() {
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
+    const expected = PropertiesService.getScriptProperties().getProperty(
+      "WEBHOOK_SECRET"
+    );
+
+    if (expected && data.secret !== expected) {
+      return ContentService.createTextOutput(
+        JSON.stringify({ ok: false, error: "Unauthorized" })
+      ).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    delete data.secret;
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     writeAnalyticsSheet(ss, data);

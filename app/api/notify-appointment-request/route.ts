@@ -1,10 +1,12 @@
-import { createUserClient } from "@/lib/supabase/user-client";
 import { formatDisplayDate } from "@/lib/types";
 import { isParsuStudentEmail } from "@/lib/parsu-email";
 import {
   sendAppointmentRequestedEmail,
   sendReferralNotificationEmail,
 } from "@/lib/email";
+import { isUuid, publicErrorMessage, requireUser } from "@/lib/api-auth";
+import { rateLimitResponse } from "@/lib/rate-limit";
+import { sanitizeEmail, sanitizeText } from "@/lib/sanitize";
 
 type ReferralPayload = {
   name?: string;
@@ -12,13 +14,14 @@ type ReferralPayload = {
 };
 
 export async function POST(request: Request) {
-  const authHeader = request.headers.get("authorization") || "";
-  const accessToken = authHeader.startsWith("Bearer ")
-    ? authHeader.slice("Bearer ".length)
-    : "";
+  const limited = rateLimitResponse(request, 8, 60_000);
+  if (limited) {
+    return limited;
+  }
 
-  if (!accessToken) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const auth = await requireUser(request);
+  if ("error" in auth) {
+    return auth.error;
   }
 
   let body: { appointmentId?: string; referral?: ReferralPayload };
@@ -29,24 +32,13 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const appointmentId = body.appointmentId?.trim();
+  const appointmentId = body.appointmentId?.trim() || "";
 
-  if (!appointmentId) {
+  if (!isUuid(appointmentId)) {
     return Response.json({ error: "Missing appointment id" }, { status: 400 });
   }
 
-  const supabase = createUserClient(accessToken);
-
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const { data: appointment, error: appointmentError } = await supabase
+  const { data: appointment, error: appointmentError } = await auth.supabase
     .from("appointments")
     .select("*")
     .eq("id", appointmentId)
@@ -56,7 +48,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Appointment not found" }, { status: 404 });
   }
 
-  if (appointment.student_user_id !== user.id) {
+  if (appointment.student_user_id !== auth.user.id) {
     return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -72,14 +64,12 @@ export async function POST(request: Request) {
   try {
     await sendAppointmentRequestedEmail(details);
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to send email.";
-    return Response.json({ error: message }, { status: 500 });
+    return Response.json({ error: publicErrorMessage(error) }, { status: 500 });
   }
 
   const isReferral = appointment.appointment_type === "Referral";
-  const referredName = body.referral?.name?.trim() || "";
-  const referredEmail = body.referral?.email?.trim().toLowerCase() || "";
+  const referredName = sanitizeText(body.referral?.name, 120);
+  const referredEmail = sanitizeEmail(body.referral?.email);
 
   if (!isReferral || !referredName || !referredEmail) {
     return Response.json({ ok: true, referredEmailed: false });
@@ -101,14 +91,10 @@ export async function POST(request: Request) {
       referrerName: appointment.student_name,
     });
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Failed to send the referred student email.";
     return Response.json({
       ok: true,
       referredEmailed: false,
-      referredEmailError: message,
+      referredEmailError: publicErrorMessage(error),
     });
   }
 

@@ -13,14 +13,13 @@ begin
     new.id,
     new.email,
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-    coalesce(new.raw_user_meta_data ->> 'role', 'student'),
+    'student',
     new.raw_user_meta_data ->> 'student_id',
     new.raw_user_meta_data ->> 'year_level'
   )
   on conflict (id) do update
   set
     full_name = coalesce(excluded.full_name, public.profiles.full_name),
-    role = coalesce(excluded.role, public.profiles.role),
     student_id = coalesce(excluded.student_id, public.profiles.student_id),
     year_level = coalesce(excluded.year_level, public.profiles.year_level);
 

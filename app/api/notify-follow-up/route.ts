@@ -1,9 +1,11 @@
-import { createUserClient } from "@/lib/supabase/user-client";
 import { formatDisplayDate, formatDisplayTime } from "@/lib/types";
 import {
   sendFollowUpScheduledEmail,
   sendSessionDoneEmail,
 } from "@/lib/email";
+import { isUuid, publicErrorMessage, requireStaff } from "@/lib/api-auth";
+import { rateLimitResponse } from "@/lib/rate-limit";
+import { sanitizeText } from "@/lib/sanitize";
 
 type FollowUpBody = {
   appointmentId?: string;
@@ -13,13 +15,14 @@ type FollowUpBody = {
 };
 
 export async function POST(request: Request) {
-  const authHeader = request.headers.get("authorization") || "";
-  const accessToken = authHeader.startsWith("Bearer ")
-    ? authHeader.slice("Bearer ".length)
-    : "";
+  const limited = rateLimitResponse(request, 20, 60_000);
+  if (limited) {
+    return limited;
+  }
 
-  if (!accessToken) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const auth = await requireStaff(request);
+  if ("error" in auth) {
+    return auth.error;
   }
 
   let body: FollowUpBody;
@@ -30,38 +33,13 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const appointmentId = body.appointmentId?.trim();
+  const appointmentId = body.appointmentId?.trim() || "";
 
-  if (!appointmentId) {
+  if (!isUuid(appointmentId)) {
     return Response.json({ error: "Missing appointment id" }, { status: 400 });
   }
 
-  const supabase = createUserClient(accessToken);
-
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (
-    profileError ||
-    !profile ||
-    (profile.role !== "counselor" && profile.role !== "admin")
-  ) {
-    return Response.json({ error: "Forbidden" }, { status: 403 });
-  }
-
-  const { data: appointment, error: appointmentError } = await supabase
+  const { data: appointment, error: appointmentError } = await auth.supabase
     .from("appointments")
     .select("*")
     .eq("id", appointmentId)
@@ -73,10 +51,10 @@ export async function POST(request: Request) {
 
   try {
     if (body.followUp) {
-      const date = body.date?.trim() || "";
-      const time = body.time?.trim() || "";
+      const date = sanitizeText(body.date, 10);
+      const time = sanitizeText(body.time, 20);
 
-      if (!date || !time) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !time) {
         return Response.json(
           { error: "Follow-up date and time are required." },
           { status: 400 }
@@ -86,7 +64,7 @@ export async function POST(request: Request) {
       await sendFollowUpScheduledEmail({
         studentName: appointment.student_name,
         studentEmail: appointment.email,
-        date: formatDisplayDate(date.slice(0, 10)),
+        date: formatDisplayDate(date),
         time: formatDisplayTime(time),
       });
 
@@ -100,8 +78,6 @@ export async function POST(request: Request) {
 
     return Response.json({ ok: true, followUp: false });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to send email.";
-    return Response.json({ error: message }, { status: 500 });
+    return Response.json({ error: publicErrorMessage(error) }, { status: 500 });
   }
 }
