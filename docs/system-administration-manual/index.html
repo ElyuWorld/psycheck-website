@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PsyCheck System Administration Manual</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 15mm 18mm;
+      @bottom-left {
+        content: "PsyCheck  ·  System administration manual  ·  Internal";
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        font-size: 8.5pt;
+        color: #6b7280;
+      }
+      @bottom-right {
+        content: counter(page);
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        font-size: 8.5pt;
+        color: #087f3e;
+        font-weight: 700;
+      }
+    }
+    @page:first {
+      margin: 0;
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #fff;
+      color: #1f2937;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.48;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .cover {
+      width: 210mm;
+      height: 297mm;
+      padding: 22mm 18mm 16mm;
+      page-break-after: always;
+      break-after: page;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 88% 10%, rgba(167, 243, 208, 0.28), transparent 34%),
+        linear-gradient(165deg, #053525 0%, #087f3e 48%, #0f9f6e 100%);
+      color: #fff;
+    }
+    .cover-logo {
+      width: 28mm;
+      height: 28mm;
+      object-fit: contain;
+      background: #ecfdf5;
+      border-radius: 8mm;
+      padding: 2mm;
+    }
+    .kicker {
+      margin: 0;
+      color: #087f3e;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .cover .kicker {
+      color: #bbf7d0;
+      margin-top: 16mm;
+    }
+    .cover h1 {
+      margin: 3mm 0 0;
+      font-size: 42pt;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      font-weight: 680;
+    }
+    .cover .tag {
+      margin-top: 6mm;
+      font-size: 15pt;
+      line-height: 1.35;
+      color: #d1fae5;
+      max-width: 150mm;
+    }
+    .cover .rule {
+      width: 28mm;
+      height: 1.2mm;
+      background: #6ee7b7;
+      border-radius: 2mm;
+      margin: 8mm 0;
+    }
+    .cover .lead {
+      max-width: 155mm;
+      font-size: 12.5pt;
+      line-height: 1.5;
+      color: #ecfdf5;
+    }
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+      margin-top: 12mm;
+    }
+    .cover-grid div {
+      border-top: 2px solid rgba(167, 243, 208, 0.7);
+      padding-top: 3mm;
+      font-size: 11pt;
+      line-height: 1.35;
+    }
+    .cover-grid b {
+      display: block;
+      margin-bottom: 1.2mm;
+      color: #a7f3d0;
+      font-size: 8pt;
+      letter-spacing: 0.14em;
+    }
+    .cover-spacer { flex: 1; min-height: 10mm; }
+    .url-pill {
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      padding: 2.5mm 5mm;
+      font-size: 11pt;
+    }
+    .cover-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8mm;
+      margin-top: 8mm;
+      padding-top: 5mm;
+      border-top: 1px solid rgba(255,255,255,0.22);
+      font-size: 10pt;
+      color: #d1fae5;
+    }
+
+    h2 {
+      margin: 0 0 3mm;
+      font-size: 18pt;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: #111827;
+      font-weight: 680;
+    }
+    h3 {
+      margin: 5mm 0 1.5mm;
+      font-size: 12pt;
+      color: #064e3b;
+    }
+    p { margin: 0 0 2.6mm; }
+    .lede { color: #4b5563; }
+    h2, h3 { break-after: avoid; page-break-after: avoid; }
+    ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+    li { break-inside: avoid; page-break-inside: avoid; }
+    p { orphans: 3; widows: 3; }
+    li { margin: 0 0 1.3mm; }
+    strong { font-weight: 680; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2mm 0 4mm;
+      font-size: 9.3pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 1.8mm 2.2mm;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    th {
+      color: #065f46;
+      font-size: 8pt;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid #a7f3d0;
+    }
+    td:first-child { font-weight: 650; color: #111827; width: 48mm; }
+    td.wide { font-weight: 400; color: #1f2937; width: auto; }
+    code, .mono {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 8.7pt;
+      background: #f3f4f6;
+      border-radius: 1.5mm;
+      padding: 0.2mm 1.2mm;
+    }
+    pre {
+      margin: 2mm 0 4mm;
+      background: #f8faf9;
+      border: 1px solid #d1fae5;
+      border-radius: 3mm;
+      padding: 3mm 3.5mm;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 8.4pt;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .note, .warn {
+      border-radius: 3.5mm;
+      padding: 3mm 3.6mm;
+      margin: 2mm 0 4mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .note { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .warn { background: #fffbeb; border: 1px solid #fde68a; }
+    .note p, .warn p, .note li, .warn li { margin: 0; font-size: 9.5pt; }
+    .note p + p, .warn p + p { margin-top: 1.4mm; }
+    .note strong { color: #065f46; }
+    .warn strong { color: #92400e; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5mm;
+      margin: 2mm 0 4mm;
+    }
+    .cards.three { grid-template-columns: 1fr 1fr 1fr; }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 3.5mm;
+      padding: 3.2mm 3.6mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .card h3 { margin: 0 0 1.4mm; font-size: 11pt; }
+    .card p, .card li { font-size: 9.2pt; color: #374151; }
+    .card ul { margin: 0; padding-left: 4.2mm; }
+    .toc { margin: 0; padding: 0; list-style: none; }
+    .toc li {
+      display: flex;
+      justify-content: space-between;
+      gap: 4mm;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 2mm 0;
+      font-size: 11pt;
+    }
+    .toc span { color: #087f3e; font-weight: 700; font-size: 9pt; letter-spacing: 0.04em; white-space: nowrap; }
+    .toc small { display: block; color: #6b7280; font-size: 9pt; font-weight: 400; margin-top: 0.4mm; }
+  </style>
+</head>
+<body>
+
+<section class="cover">
+  <img class="cover-logo" src="../user-manual/images/logo.png" alt="PsyCheck logo" />
+  <p class="kicker">Partido State University · Guidance and counseling staff</p>
+  <h1>System administration manual</h1>
+  <p class="tag">How to run, protect, and recover PsyCheck.</p>
+  <div class="rule"></div>
+  <p class="lead">PsyCheck is the school’s psychosocial appointment and referral system. This manual is for counselors and administrators who keep accounts, schedules, notices, and records working.</p>
+  <div class="cover-grid">
+    <div><b>DOCUMENT</b>PSY-ADM-001<br />Version 1.0</div>
+    <div><b>SYSTEM</b>PsyCheck 0.1.0<br />Next.js on Vercel</div>
+    <div><b>DATE</b>21 November 2026<br />Internal use</div>
+    <div><b>PAIRED WITH</b>Student user manual<br />in docs/user-manual</div>
+  </div>
+  <div class="cover-spacer"></div>
+  <div><span class="url-pill">https://psycheck-website.vercel.app</span></div>
+  <div class="cover-meta">
+    <span>Staff sign in at /login, then open the administration dashboard.</span>
+    <span>Do not give this manual to students.</span>
+  </div>
+</section>
+
+<h2>1. How to use this manual</h2>
+<p class="lede">Read this when you are setting PsyCheck up, taking over the system, or fixing something that students and counselors depend on. Day-to-day booking steps for students live in the student user manual. This document covers the work behind that screen.</p>
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Value</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Title</td><td class="wide">PsyCheck System Administration Manual</td></tr>
+    <tr><td>Document ID</td><td class="wide">PSY-ADM-001</td></tr>
+    <tr><td>Version</td><td class="wide">1.0 — 21 November 2026</td></tr>
+    <tr><td>Applies to</td><td class="wide">The PsyCheck website at psycheck-website.vercel.app and the Supabase project that stores its data</td></tr>
+    <tr><td>Audience</td><td class="wide">Counselors, system administrators, and the faculty adviser responsible for the deployment</td></tr>
+    <tr><td>Classification</td><td class="wide">Internal. Appointment reasons and messages are counseling information. Do not post this manual, exports, or screenshots in a public channel.</td></tr>
+  </tbody>
+</table>
+
+<h3>What this manual covers</h3>
+<ul class="toc">
+  <li><div>System overview<small>What the site does, and which services it depends on</small></div><span>Section 2</span></li>
+  <li><div>Roles and accounts<small>Students, counselors, and administrators</small></div><span>Section 3</span></li>
+  <li><div>Installation and configuration<small>Local setup, environment variables, and Vercel</small></div><span>Section 4</span></li>
+  <li><div>Database administration<small>Tables, security rules, and SQL scripts</small></div><span>Section 5</span></li>
+  <li><div>Daily operations<small>Dashboard, schedules, and the appointment lifecycle</small></div><span>Sections 6–7</span></li>
+  <li><div>Email and analytics<small>Notices students receive, and how records are exported</small></div><span>Sections 8–9</span></li>
+  <li><div>Security, backup, and recovery<small>What to protect, and how to restore service</small></div><span>Section 10</span></li>
+  <li><div>Troubleshooting and upkeep<small>Common failures and a maintenance calendar</small></div><span>Section 11</span></li>
+</ul>
+
+<div class="note">
+  <p><strong>Related procedure.</strong> Students follow <span class="mono">docs/user-manual</span>. Technical setup notes for a new Supabase project also live in <span class="mono">supabase/README.md</span>. When those notes and this manual disagree, trust the behavior in the running site and update this document.</p>
+</div>
+
+<h2 class="part">2. System overview</h2>
+<p>PsyCheck lets a Partido State University student register, choose an open counseling slot, and request Face to Face support, an Online session, or a Referral for another student. A counselor or administrator reviews the request, confirms or moves it, and the system emails the student. Staff can also publish their open hours and export counts to a Google Sheet or a PDF.</p>
+
+<div class="cards three">
+  <article class="card">
+    <h3>Website</h3>
+    <p>Next.js 16 application. Public pages explain the service. Signed-in students use booking. Staff use the administration dashboard.</p>
+  </article>
+  <article class="card">
+    <h3>Database and login</h3>
+    <p>Supabase holds accounts, profiles, availability, and appointments. Row Level Security decides who can read or change each row.</p>
+  </article>
+  <article class="card">
+    <h3>Mail and records</h3>
+    <p>Nodemailer sends no-reply notices through SMTP. Analytics can be written to a Google Sheet through an Apps Script web app.</p>
+  </article>
+</div>
+
+<h3>Pages staff and students use</h3>
+<table>
+  <thead>
+    <tr><th>Address</th><th>Who uses it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>/</td><td class="wide">Anyone. Home page that explains how PsyCheck works and links to sign-in.</td></tr>
+    <tr><td>/login</td><td class="wide">Anyone. Sign in as Student, Counselor, or Admin. Only students can register here.</td></tr>
+    <tr><td>/booking</td><td class="wide">Signed-in students. Request a slot and see their own history.</td></tr>
+    <tr><td>/admin-dashboard</td><td class="wide">Counselors and administrators. Schedules, requests, students, and analytics.</td></tr>
+  </tbody>
+</table>
+
+<h3>What the server does in the background</h3>
+<p>The browser talks to Supabase directly for login and for reading or writing rows the security rules allow. A few actions go through the website’s own API, and each of those checks that the caller is a signed-in counselor or administrator:</p>
+<table>
+  <thead>
+    <tr><th>API</th><th>When it runs</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>/api/notify-appointment-request</td><td class="wide">After a student submits a request. Sends a “request received” email, and a referral notice when the service is Referral.</td></tr>
+    <tr><td>/api/notify-appointment</td><td class="wide">When staff change a request to Confirmed, and it was not already confirmed. Sends the approval email.</td></tr>
+    <tr><td>/api/notify-reschedule</td><td class="wide">When staff save a new date and time. Sends the reschedule email.</td></tr>
+    <tr><td>/api/notify-follow-up</td><td class="wide">When staff send a follow-up schedule, or mark the session done.</td></tr>
+    <tr><td>/api/sync-analytics-sheet</td><td class="wide">When staff choose to push the current analytics into the Google Sheet.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="part">3. Roles and accounts</h2>
+<p>Every person has one role, stored on their profile: <strong>student</strong>, <strong>counselor</strong>, or <strong>admin</strong>. The sign-in form asks the person to pick that role. If the choice does not match the profile, PsyCheck signs them out and shows an error. A counselor cannot reach the dashboard by choosing Student, and a student cannot open the dashboard by choosing Counselor or Admin.</p>
+
+<table>
+  <thead>
+    <tr><th>Role</th><th>What they can do</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Student</td><td class="wide">Register, sign in, read published availability, create their own appointment, and read their own appointments. They cannot edit another student’s request or open the dashboard.</td></tr>
+    <tr><td>Counselor</td><td class="wide">Open the dashboard, publish and remove availability, read student profiles, update appointments, send notices, and export analytics.</td></tr>
+    <tr><td>Admin</td><td class="wide">The same dashboard powers as a counselor. Use this role for the person who also creates staff accounts and changes Supabase or Vercel settings. The application does not give admins a separate screen.</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <p><strong>Staff accounts are not self-service.</strong> The Register form always creates a student. Create counselor and administrator accounts in Supabase, then set the role in the database. Never leave a staff profile on the default student role.</p>
+</div>
+
+<h3>Create a counselor or administrator</h3>
+<ol>
+  <li>In the Supabase dashboard, open <strong>Authentication → Users → Add user</strong>.</li>
+  <li>Enter the staff email and a unique password of at least 8 characters. Turn off “Auto Confirm User” only if you want them to confirm the address first. For a campus account you already trust, confirming the user immediately is simpler.</li>
+  <li>Open <strong>SQL Editor</strong> and set the role. Replace the email and role:</li>
+</ol>
+<pre>update public.profiles
+set role = 'counselor'
+where email = 'counselor@parsu.edu.ph';</pre>
+<p>Use <span class="mono">'admin'</span> instead of <span class="mono">'counselor'</span> for the person who owns the deployment. The profile row is created by a database trigger when the Auth user is inserted. If the profile is missing, run <span class="mono">supabase/fix-student-profile.sql</span>, then set the role again.</p>
+<ol start="4">
+  <li>Ask the staff member to open <span class="mono">/login</span>, choose <strong>Counselor</strong> or <strong>Admin</strong> to match the role you set, and sign in. They should land on <span class="mono">/admin-dashboard</span>.</li>
+  <li>Tell them to change the temporary password from their Supabase account, or reset it for them under Authentication → Users.</li>
+</ol>
+
+<h3>Student registration rules</h3>
+<p>Students register themselves. PsyCheck accepts the account only when all of the following are true:</p>
+<ul>
+  <li>Full name, student ID, and year level are filled in. Year level is 1st Year, 2nd Year, 3rd Year, or 4th Year.</li>
+  <li>The email ends in <span class="mono">.pbox@parsu.edu.ph</span>. Other addresses, including a personal Gmail address, are rejected.</li>
+  <li>The password is at least 8 characters and matches the confirmation.</li>
+</ul>
+<p>If <strong>Confirm email</strong> is turned on in Supabase (<strong>Authentication → Providers → Email</strong>), the student must open the confirmation message before they can sign in. During a supervised setup you may turn confirmation off so registration works immediately. Turn it back on before you treat the site as the live counseling desk, so a mistyped address cannot be used.</p>
+
+<h3>Remove or disable a person</h3>
+<p>Deleting the user in <strong>Authentication → Users</strong> removes the login. The profile is deleted with it, because profiles reference Auth users with “on delete cascade.” Appointments they created stay, with the student link cleared, so the counseling record is not erased by closing an account. Availability they published stays, with the counselor link cleared.</p>
+<p>To block sign-in without deleting history, use <strong>Ban user</strong> on that Auth user instead of deleting them.</p>
+
+<div class="note">
+  <p><strong>Demo accounts.</strong> <span class="mono">supabase/README.md</span> describes sample student, counselor, and administrator logins used while the project was built. Disable those users or replace their passwords before counselors rely on the live site. Sample names such as Juan Dela Cruz, Maria Santos, John Reyes, and Angela Garcia are hidden from the dashboard, but the rows can still exist in Supabase.</p>
+</div>
+
+<h2 class="part">4. Installation and configuration</h2>
+<p>The live site is the Vercel deployment of the <span class="mono">main</span> branch. A counselor does not need a local copy to do daily work. A system administrator needs a local copy when changing the application, and needs access to Supabase and Vercel when changing settings.</p>
+
+<h3>What you need</h3>
+<ul>
+  <li>Node.js 20 or newer, and npm.</li>
+  <li>A Supabase project with the PsyCheck schema applied.</li>
+  <li>An SMTP account that can send mail. Gmail works if the mailbox has 2-Step Verification and an App Password.</li>
+  <li>Optional: a Google Sheet and the Apps Script in <span class="mono">google-apps-script/Code.gs</span>, if staff will sync analytics.</li>
+  <li>Access to the Vercel project that serves psycheck-website.vercel.app.</li>
+</ul>
+
+<h3>Run it on a staff computer</h3>
+<ol>
+  <li>Install dependencies with <span class="mono">npm install</span> in the project folder.</li>
+  <li>Copy the environment template to <span class="mono">.env.local</span> and fill in the values in the table below. Never commit <span class="mono">.env.local</span>.</li>
+  <li>Start the site with <span class="mono">npm run dev</span> and open <span class="mono">http://localhost:3000</span>.</li>
+  <li>Check a student sign-in, a staff sign-in, one booking, and one confirmation email before you call the setup done.</li>
+</ol>
+<p>Other commands: <span class="mono">npm run build</span> checks that the site compiles, <span class="mono">npm run start</span> serves a production build locally, and <span class="mono">npm run lint</span> runs the project linter.</p>
+
+<h3>Environment variables</h3>
+<p>Set the same names in <span class="mono">.env.local</span> for local work and in <strong>Vercel → Project → Settings → Environment Variables</strong> for the live site. After a Vercel change, redeploy. After a local change, stop and start <span class="mono">npm run dev</span>.</p>
+<table>
+  <thead>
+    <tr><th>Name</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>NEXT_PUBLIC_SUPABASE_URL</td><td class="wide">Supabase project URL, from Project Settings → API.</td></tr>
+    <tr><td>NEXT_PUBLIC_SUPABASE_ANON_KEY</td><td class="wide">Supabase anon (public) key. <span class="mono">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</span> is accepted as a fallback. This key is visible in the browser. Protection comes from Row Level Security, not from hiding this key.</td></tr>
+    <tr><td>SMTP_HOST</td><td class="wide">Mail server. For Gmail use <span class="mono">smtp.gmail.com</span>.</td></tr>
+    <tr><td>SMTP_PORT</td><td class="wide">Usually <span class="mono">587</span>. Port <span class="mono">465</span> is treated as implicit TLS.</td></tr>
+    <tr><td>SMTP_USER</td><td class="wide">Mailbox username, often the full email address.</td></tr>
+    <tr><td>SMTP_PASS</td><td class="wide">Mailbox password or Gmail App Password. This is a secret.</td></tr>
+    <tr><td>EMAIL_FROM</td><td class="wide">Optional. Displayed sender, for example <span class="mono">PsyCheck No-Reply &lt;you@gmail.com&gt;</span>. If omitted, PsyCheck builds a no-reply name from <span class="mono">SMTP_USER</span>.</td></tr>
+    <tr><td>EMAIL_REPLY_TO</td><td class="wide">Optional. Address placed in Reply-To. Defaults to <span class="mono">SMTP_USER</span>. Students are told not to reply. Point this at a mailbox someone actually reads, or leave it on the sending account and ignore auto-replies.</td></tr>
+    <tr><td>GOOGLE_SHEETS_WEBHOOK_URL</td><td class="wide">Optional. The Apps Script web app URL ending in <span class="mono">/exec</span>. Required only for “sync to Google Sheet.”</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <p><strong>Do not put the Supabase service-role key in the website.</strong> PsyCheck is built to use the anon key plus the signed-in user’s token. A service-role key bypasses Row Level Security. Keep it out of <span class="mono">.env.local</span>, Vercel, and this manual.</p>
+</div>
+
+<h3>Publish a change</h3>
+<p>Application changes reach students when they are committed and pushed to <span class="mono">main</span>. Vercel builds and deploys that branch. Database changes do not travel with the website: run the matching SQL file in the Supabase SQL Editor on the live project. Confirm both sides before you tell counselors the feature is available. A new status in the website, for example, does nothing until the appointments status check in the database allows it.</p>
+
+<h2 class="part">5. Database administration</h2>
+<p>All application data is in the Supabase project, schema <span class="mono">public</span>. Apply <span class="mono">supabase/schema.sql</span> once on a new project. It creates the tables, the signup trigger, helper functions, indexes, and Row Level Security policies.</p>
+
+<h3>Tables</h3>
+<table>
+  <thead>
+    <tr><th>Table</th><th>Holds</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>profiles</td><td class="wide">One row per Auth user: email, full name, role, student ID, year level, and created time. The id matches the Auth user id.</td></tr>
+    <tr><td>availability</td><td class="wide">Open slots published by staff: date, start time, end time, service (Face to Face, Online, or Referral), and mode (Online or In-person).</td></tr>
+    <tr><td>appointments</td><td class="wide">Student requests: identity fields, service, mode, preferred date and time, reason, optional message, status, and an optional meeting link.</td></tr>
+  </tbody>
+</table>
+<p>Appointment status must be one of Pending, Confirmed, Rescheduled, Completed, or Cancelled. New requests are Pending. Indexes exist on appointment status, appointment date, and availability date.</p>
+
+<h3>What happens when someone registers</h3>
+<p>A trigger, <span class="mono">on_auth_user_created</span>, calls <span class="mono">handle_new_user()</span>. That function inserts a profile from the sign-up metadata: name, role, student ID, and year level. The website also writes the profile from the registration form. If an older database is missing student ID or year level on signup, run <span class="mono">supabase/update-registration-trigger.sql</span>.</p>
+
+<h3>Who can see and change rows</h3>
+<p>Row Level Security is enabled on all three tables. These are the rules staff should be able to explain:</p>
+<ul>
+  <li><strong>Profiles.</strong> A person can read and update their own profile. Counselors and administrators can read every profile. There is no policy that lets a student list other students.</li>
+  <li><strong>Availability.</strong> Any signed-in user can read slots, which is how the booking calendar is filled. Only a counselor or administrator can insert, update, or delete slots. A new slot must be recorded under the signed-in staff member’s own id.</li>
+  <li><strong>Appointments.</strong> A student can insert a row only for themselves, and only if their role is student. A student can read their own rows. Staff can read and update every appointment. The dashboard does not delete appointments.</li>
+</ul>
+
+<h3>SQL files and when to run them</h3>
+<p>Run these in the Supabase SQL Editor. Run a file once, then confirm the change. Do not re-run a destructive cleanup on a database that already holds real students.</p>
+<table>
+  <thead>
+    <tr><th>File</th><th>Use it when</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>schema.sql</td><td class="wide">Creating the database for the first time.</td></tr>
+    <tr><td>update-registration-trigger.sql</td><td class="wide">Sign-up is not saving student ID or year level.</td></tr>
+    <tr><td>add-rescheduled-status.sql</td><td class="wide">Reschedule fails with an <span class="mono">appointments_status_check</span> error. The live status list predates Rescheduled.</td></tr>
+    <tr><td>fix-appointments-rls.sql</td><td class="wide">Staff cannot read or update appointments, or students cannot file their own.</td></tr>
+    <tr><td>fix-availability-rls.sql</td><td class="wide">Staff cannot publish or remove slots, or signed-in students cannot see the calendar.</td></tr>
+    <tr><td>fix-student-profile.sql</td><td class="wide">Sign-in says the account exists but no profile exists.</td></tr>
+    <tr><td>cleanup-demo-students.sql</td><td class="wide">Removing the original sample students from a database that has not yet collected real records. Read the file before you run it.</td></tr>
+  </tbody>
+</table>
+
+<h3>Why the dashboard shows fewer people than Supabase</h3>
+<p>The dashboard hides rows that are not treated as real counseling records. A student appears only when they have a name and a student ID, unless the stored name is exactly “student 1.” Known demo emails and demo names are left out. An appointment appears only when it belongs to one of those kept students. If a counselor says a registration is missing, look in <span class="mono">profiles</span> before you assume the signup failed. An empty student ID, a blank name, or a leftover demo address will be stored and still be invisible on the dashboard.</p>
+
+<h2 class="part">6. Daily operations</h2>
+<p>Staff work happens in <span class="mono">/admin-dashboard</span>. The header shows the signed-in name and a Logout button. Five areas sit in the side menu on a wide screen and along the bottom on a phone: Dashboard, Students, My Availability, Appointments, and Student Analytics. A yellow count on Appointments is the number still Pending. A green count on Students is the number of kept student profiles.</p>
+
+<div class="cards">
+  <article class="card">
+    <h3>Dashboard</h3>
+    <p>Four counts: registered students, total appointments, pending requests, and confirmed appointments. Under that, the five newest requests. Open one to manage it, or use View all to jump to Appointments.</p>
+  </article>
+  <article class="card">
+    <h3>Students</h3>
+    <p>Searchable list of registered students: name, student ID, email, and year level. Use it to confirm that a registration saved. It does not edit the profile.</p>
+  </article>
+  <article class="card">
+    <h3>Appointments</h3>
+    <p>Every kept request, with search. Open a row for the full reason, message, status controls, meeting link, reschedule form, and follow-up notice.</p>
+  </article>
+  <article class="card">
+    <h3>Student Analytics</h3>
+    <p>Counts by service, year level, status, and mode. From here staff download a PDF or push the same figures to the Google Sheet.</p>
+  </article>
+</div>
+
+<h3>Publish availability before students can book</h3>
+<p>The booking calendar only offers dates that have a slot. If students say there is nothing to choose, the first check is My Availability.</p>
+<ol>
+  <li>Open <strong>My Availability</strong>.</li>
+  <li>Choose a date of today or later. Past dates are rejected.</li>
+  <li>Choose a start and an end. Times run from 8:00 AM to 5:00 PM in 30-minute steps. The end must be later than the start.</li>
+  <li>Choose the service. Face to Face is stored as In-person. Online is stored as Online. Referral asks you to pick the mode.</li>
+  <li>Save. The message “Availability successfully added” means the row was stored. Students signed in to booking can then select that date, and the times that match the service they chose.</li>
+</ol>
+<p>Remove a slot from the same screen when the counselor will not be available. Removing a slot does not cancel appointments already requested for that time. Handle those requests on the Appointments screen.</p>
+
+<h3>A normal morning</h3>
+<ol>
+  <li>Sign in with the role that matches the profile.</li>
+  <li>Read the pending count. Open each new request and read the reason and message in private.</li>
+  <li>For an online session, paste and save the meeting link before you confirm. The approval email includes whatever link is already saved.</li>
+  <li>Set the status to Confirm. The student should receive “PsyCheck appointment approved.”</li>
+  <li>If the time must move, save the new date and time from the appointment. Status becomes Rescheduled and a second email goes out.</li>
+  <li>After the session, either send a follow-up schedule or mark the session done.</li>
+  <li>Sign out when you leave the desk, especially on a shared computer.</li>
+</ol>
+
+<h2 class="part">7. Appointment lifecycle</h2>
+<p>A request is one row in <span class="mono">appointments</span>. Staff change it from the appointment details screen. The status menu offers Confirm, Reschedule, and Completed. Pending is the starting state. Cancelled exists in the database so older or manual rows remain valid, and the dashboard does not offer a Cancel button.</p>
+
+<table>
+  <thead>
+    <tr><th>Status</th><th>Meaning for staff</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Pending</td><td class="wide">Submitted. Waiting for a counselor. The student already received a “request received” email if mail is configured.</td></tr>
+    <tr><td>Confirmed</td><td class="wide">Approved. An approval email is sent only on the change into Confirmed, not every time the page is saved.</td></tr>
+    <tr><td>Rescheduled</td><td class="wide">Date and time were replaced from the dashboard, and a reschedule email was attempted.</td></tr>
+    <tr><td>Completed</td><td class="wide">The counselor chose “no follow-up,” the session-done email was sent, and the status was set to Completed.</td></tr>
+    <tr><td>Cancelled</td><td class="wide">Allowed in the database. Not a button in the current dashboard. Do not invent a cancel path in the website without a schema and privacy review.</td></tr>
+  </tbody>
+</table>
+
+<h3>What a request contains</h3>
+<p>The row stores the student’s name, student ID, email, and year level as they were at booking time, plus the service, mode, date, time, reason, optional message, status, and meeting link. For a Referral, the message also carries the referred student’s name, student number, session type, ParSU email, and the cause of the referral. Treat that text as counseling information.</p>
+<p>Reasons a student can pick are Academic Concerns, Personal Concerns, Relationship / Social Concerns, General Consultation, and Other.</p>
+
+<h3>Confirm, reschedule, and finish</h3>
+<ul>
+  <li><strong>Meeting link.</strong> Save it on the appointment before confirming an online session. Later edits to the link update the record. They do not send a new approval email by themselves.</li>
+  <li><strong>Reschedule.</strong> Pick a new date and a time from the same 8:00 AM–5:00 PM list, then save. The row’s date, time, and status change together. If the database has not been updated for this status, the screen tells you to run <span class="mono">supabase/add-rescheduled-status.sql</span>.</li>
+  <li><strong>Follow-up.</strong> Choosing yes sends a follow-up email with the date and time you enter. It does not create a second appointment row and does not change the current status. If the student should book through the calendar, also publish a slot. Choosing no sends “Session Done!” and sets the status to Completed.</li>
+</ul>
+
+<div class="note">
+  <p><strong>Email can fail after the record is saved.</strong> Confirmation and reschedule write the database first, then send mail. If the banner says the appointment was saved but the email could not be sent, the status is already updated. Fix mail (section 8) and tell the student by the school’s usual private channel. Do not confirm a second time just to retry the email. A second confirmation does not send another approval message.</p>
+</div>
+
+<h3>Referral requests</h3>
+<p>When the service is Referral, the referring student must supply the other student’s name, student number, session type, ParSU email, and the cause of the referral. PsyCheck emails the referring student that the request was received, then emails the referred student that someone referred them and that a counselor will review it. The referred address must end in <span class="mono">.pbox@parsu.edu.ph</span>. If it does not, the request can still be stored while the referral notice is skipped. The referred student is not given an account by this email. They register themselves if they need to book.</p>
+
+<h2 class="part">8. Email</h2>
+<p>Every notice is sent by the website server through SMTP. Messages use a no-reply layout, tell the reader not to reply, and include the header <span class="mono">X-Auto-Response-Suppress: All</span>. Mail is not sent from the browser. If <span class="mono">SMTP_HOST</span>, <span class="mono">SMTP_USER</span>, or <span class="mono">SMTP_PASS</span> is missing, the API returns an error and the dashboard reports that the email could not be sent.</p>
+
+<table>
+  <thead>
+    <tr><th>Subject</th><th>Who receives it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>PsyCheck appointment request received</td><td class="wide">The student who submitted, including referrals. Status in the message is Pending.</td></tr>
+    <tr><td>You were referred to PsyCheck</td><td class="wide">The referred student, only when their address is a valid ParSU student email.</td></tr>
+    <tr><td>PsyCheck appointment approved</td><td class="wide">The student, when status first becomes Confirmed. Includes the meeting link if one is already saved.</td></tr>
+    <tr><td>PsyCheck appointment rescheduled</td><td class="wide">The student, with the new date, time, mode, and meeting link if present.</td></tr>
+    <tr><td>PsyCheck follow-up schedule</td><td class="wide">The student, with the follow-up date and time typed by staff. No new appointment row is created.</td></tr>
+    <tr><td>PsyCheck session done</td><td class="wide">The student, when staff say no follow-up is needed. The appointment becomes Completed.</td></tr>
+  </tbody>
+</table>
+
+<h3>Gmail as the sending mailbox</h3>
+<ol>
+  <li>Use a mailbox the office controls, not a personal account that will leave with one student developer.</li>
+  <li>Turn on 2-Step Verification for that Google account.</li>
+  <li>Create an App Password and put it in <span class="mono">SMTP_PASS</span>. Do not use the account’s normal password.</li>
+  <li>Set <span class="mono">SMTP_HOST</span> to <span class="mono">smtp.gmail.com</span> and <span class="mono">SMTP_PORT</span> to <span class="mono">587</span>.</li>
+  <li>Set <span class="mono">EMAIL_FROM</span> to a clear no-reply name on that same address. Gmail will still show the real mailbox as the sender.</li>
+  <li>Save the variables locally and in Vercel, restart or redeploy, then confirm one appointment and check the student’s inbox and spam folder.</li>
+</ol>
+
+<h3>When mail fails</h3>
+<ul>
+  <li>“Email is not configured” means one of the three required SMTP variables is empty on the server that handled the request. Local and Vercel are separate. Fix the one the user is actually using.</li>
+  <li>Authentication errors usually mean the App Password was revoked, copied with spaces, or created for a different mailbox than <span class="mono">SMTP_USER</span>.</li>
+  <li>A message that never arrives, with no error on screen, is a delivery problem. Check spam, then the mailbox’s Sent folder, then Google’s account security alerts.</li>
+  <li>Do not ask students to reply to the notice. The message tells them to contact the counselor through the school support office.</li>
+</ul>
+
+<h2 class="part">9. Analytics and records</h2>
+<p>Student Analytics summarizes the appointments currently visible on the dashboard, which means kept records only. Demo rows hidden from the lists are also absent from the counts. The summary includes registered students, total appointments, online appointments, and the counts for Pending, Confirmed, Rescheduled, and Completed. Breakdowns cover Face to Face, Online, and Referral; year levels 1 through 4; status; and Online versus In-person.</p>
+
+<h3>PDF report</h3>
+<p>The analytics screen can download a PDF built in the browser. It is a point-in-time copy of those counts plus the appointment list. Store it where the guidance office keeps confidential reports. Do not email it to a personal address or leave it in a shared Downloads folder on a lab computer.</p>
+
+<h3>Google Sheet sync</h3>
+<p>Sync sends the same summary to a Google Sheet through an Apps Script web app. The sheet gains two tabs, <strong>Student Analytics</strong> and a records tab of individual appointments (name, student ID, year level, service, date, time, mode, and status). Reason text and the free-text message are not part of that payload. Names and student IDs still make the sheet confidential.</p>
+<ol>
+  <li>Open the destination spreadsheet while signed in as the office Google account.</li>
+  <li>Go to <strong>Extensions → Apps Script</strong> and replace the default script with <span class="mono">google-apps-script/Code.gs</span>.</li>
+  <li>Choose <strong>Deploy → New deployment → Web app</strong>. Execute as <strong>Me</strong>. Who has access must be <strong>Anyone</strong>. “Anyone with a Google account” will fail, because the website cannot show a Google sign-in page.</li>
+  <li>Copy the web app URL that ends in <span class="mono">/exec</span> into <span class="mono">GOOGLE_SHEETS_WEBHOOK_URL</span> locally and on Vercel. Redeploy.</li>
+  <li>From the dashboard, run the sync once and confirm both tabs show today’s generated time.</li>
+</ol>
+<p>Each sync clears and rewrites those sheets. It is a snapshot, not a history log. If you need last month’s figures, download the PDF or copy the sheet before the next sync. Changing the script requires a <strong>new</strong> deployment; an old URL keeps running the old script.</p>
+
+<div class="warn">
+  <p><strong>The web app URL is a secret.</strong> Anyone who has it can post new contents into the sheet. Share the spreadsheet itself only with counseling staff. If the URL leaks, deploy again and replace <span class="mono">GOOGLE_SHEETS_WEBHOOK_URL</span>. The old URL stops when you disable that deployment.</p>
+</div>
+
+<h2 class="part">10. Security, backup, and recovery</h2>
+<p>PsyCheck stores names, student numbers, school emails, and the reason a student asked for psychosocial support. A mistake here is a privacy incident, not only a technical one. Keep access as small as the office can stand.</p>
+
+<h3>Protect these items</h3>
+<ul>
+  <li>Supabase account, with more than one trusted owner so a single lost password does not lock the school out.</li>
+  <li>Vercel account for the same reason.</li>
+  <li><span class="mono">SMTP_PASS</span>, the Google web app URL, and any staff passwords. Store them in the office password manager, not in chat or in the repository.</li>
+  <li>The Google Sheet, exported PDFs, and screenshots of appointment details.</li>
+  <li>Database backups downloaded from Supabase. They contain the same counseling records as the live tables.</li>
+</ul>
+<p>The anon key is not a secret. The service-role key is, and this application is not supposed to have it. If a service-role key was ever pasted into Vercel or into a chat, rotate it in Supabase immediately.</p>
+
+<h3>Expected protections already in the product</h3>
+<ul>
+  <li>Passwords are handled by Supabase Auth. The website does not store them.</li>
+  <li>Students must use a ParSU student email to register.</li>
+  <li>The sign-in role must match the profile, and the session is cleared when it does not.</li>
+  <li>Row Level Security limits students to their own appointments and to reading availability.</li>
+  <li>Mail and sheet sync refuse callers who are not a counselor or administrator.</li>
+  <li>Email bodies escape student-provided text so a name or reason cannot inject HTML into the notice.</li>
+</ul>
+
+<h3>Backup</h3>
+<p>Supabase is the system of record. Use the project’s backup or point-in-time tools for the plan your Supabase organization actually has, and also take a manual backup before you run a cleanup script or change Row Level Security. A manual backup is a SQL dump or a Supabase backup taken immediately before the change, stored in the office’s private drive, and deleted on the office’s retention schedule.</p>
+<p>The Git repository is the backup of the application code, not of student records. Vercel keeps previous deployments, which is how you undo a bad website release. It does not keep a copy of the database.</p>
+
+<h3>Recovery</h3>
+<table>
+  <thead>
+    <tr><th>What failed</th><th>What to do</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Bad website release</td><td class="wide">In Vercel, redeploy the last known-good deployment. Then fix the branch. Do not debug against production data.</td></tr>
+    <tr><td>Site loads, data does not</td><td class="wide">Check Supabase status, then the API URL and anon key in Vercel. A paused Supabase project looks like a broken website.</td></tr>
+    <tr><td>Students cannot sign in</td><td class="wide">Check Authentication → Users for the person, whether email confirmation is still required, and whether a profile row exists.</td></tr>
+    <tr><td>Staff can sign in but see nothing</td><td class="wide">Confirm <span class="mono">profiles.role</span> is counselor or admin. Then review the RLS fix scripts in section 5.</td></tr>
+    <tr><td>Records were deleted</td><td class="wide">Restore from the Supabase backup taken before the change. Do not recreate counseling notes from memory or from email.</td></tr>
+    <tr><td>Mailbox or sheet URL leaked</td><td class="wide">Revoke the App Password or disable the Apps Script deployment, create a replacement, and update Vercel.</td></tr>
+  </tbody>
+</table>
+
+<h3>Change control</h3>
+<p>Two people should know how to reach Supabase and Vercel. Before a schema change on the live project, write down which SQL file you will run, take a backup, run it, and test one student booking and one staff update. Application changes go through Git to <span class="mono">main</span> and deploy from there. Do not edit student rows in the SQL Editor to “tidy up” a case. Use the dashboard so the status and the email stay in step.</p>
+
+<h2 class="part">11. Troubleshooting and upkeep</h2>
+
+<h3>Messages you will actually see</h3>
+<table>
+  <thead>
+    <tr><th>Message or symptom</th><th>What it usually means</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>This account is registered as …, not …</td><td class="wide">The person picked the wrong role on the sign-in form. They should choose the role stored on the profile. Staff roles are changed only with the SQL in section 3.</td></tr>
+    <tr><td>Account found, but no profile exists</td><td class="wide">Auth has the user and <span class="mono">profiles</span> does not. Run <span class="mono">supabase/fix-student-profile.sql</span>.</td></tr>
+    <tr><td>Use your ParSU student email…</td><td class="wide">Registration or a referral address does not end in <span class="mono">.pbox@parsu.edu.ph</span>.</td></tr>
+    <tr><td>Please choose today or a future date</td><td class="wide">Availability cannot be published in the past.</td></tr>
+    <tr><td>End time must be later than the start time</td><td class="wide">The slot’s end is empty, unreadable, or not after the start.</td></tr>
+    <tr><td>appointments_status_check</td><td class="wide">The database does not allow Rescheduled yet. Run <span class="mono">supabase/add-rescheduled-status.sql</span>.</td></tr>
+    <tr><td>Appointment approved, but the email could not be sent</td><td class="wide">The status is already Confirmed. Fix SMTP. The approval email will not resend on its own.</td></tr>
+    <tr><td>Google Sheets sync is not configured</td><td class="wide"><span class="mono">GOOGLE_SHEETS_WEBHOOK_URL</span> is missing on the server.</td></tr>
+    <tr><td>The Apps Script web app is private</td><td class="wide">Redeploy the web app with access set to Anyone, then replace the URL.</td></tr>
+    <tr><td>Dashboard is missing a student who says they registered</td><td class="wide">Open <span class="mono">profiles</span> in Supabase. A missing student ID, a blank name, or a demo email is filtered out of the dashboard.</td></tr>
+    <tr><td>Booking calendar has no dates</td><td class="wide">No future availability matches the service the student selected. Publish a slot in My Availability.</td></tr>
+  </tbody>
+</table>
+
+<h3>A change is live only when both sides agree</h3>
+<p>If counselors see a new button but saving it returns a database check error, the website deployed and the SQL did not. If the SQL ran and the website still shows the old screen, Vercel has not finished the new deployment, or the browser is showing a cached copy. Hard-refresh once, then check the Vercel deployment list.</p>
+
+<h3>Weekly</h3>
+<ul>
+  <li>Clear the pending queue, or record why a request is still waiting.</li>
+  <li>Publish the next two weeks of availability and remove slots that no longer hold.</li>
+  <li>Confirm that a test is not required: watch one real approval email arrive, or send a follow-up to a staff test student if the office keeps one.</li>
+  <li>Sign out of the dashboard on shared machines and lock the office Google Sheet’s sharing list.</li>
+</ul>
+
+<h3>Each term</h3>
+<ul>
+  <li>Review counselor and administrator accounts. Ban anyone who has left the office.</li>
+  <li>Rotate the SMTP App Password if it was shared, and confirm Vercel still has the new value.</li>
+  <li>Export an analytics PDF for the office file, then decide whether the Google Sheet snapshot should be copied before the next sync.</li>
+  <li>Read Supabase usage so the project is not close to pausing for plan limits.</li>
+  <li>Check that this manual still matches the dashboard. Update the version and date on the cover when a procedure changes.</li>
+</ul>
+
+<h3>After an incident</h3>
+<p>Write down the time, who was affected, what student data was exposed or lost, what you changed, and what remains to restore. Tell the faculty adviser the same day if names, reasons, or messages were exposed outside the counseling staff. Rotate any secret that might have left the office. Restore data from backup rather than retyping it.</p>
+
+<div class="note">
+  <p><strong>Handover.</strong> A new administrator needs the Supabase project, the Vercel project, the sending mailbox, the Google account that owns the sheet, this manual, and the student user manual. They do not need old personal passwords. Create their own admin user, confirm they can sign in, publish a slot, and open an appointment, then remove the previous owner only after that check succeeds.</p>
+</div>
+
+<h3>Document history</h3>
+<table>
+  <thead>
+    <tr><th>Version</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1.0</td><td class="wide">21 November 2026. First issue, written from the running PsyCheck application: roles, schema, dashboard, email notices, analytics export, and the SQL scripts in <span class="mono">supabase/</span>.</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>
